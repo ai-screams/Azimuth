@@ -22,6 +22,8 @@
 
 Azimuth is a keyboard-driven window manager for macOS, built with Swift and AppKit. It lives in the menu bar and lets you place, resize, move, and throw the focused window across your screens with predictable shortcuts — no mouse, no guesswork.
 
+Website: [ai-scream.ai/Azimuth](https://ai-scream.ai/Azimuth/) · [Manual](https://ai-scream.ai/Azimuth/manual.html) · [한국어](https://ai-scream.ai/Azimuth/ko/)
+
 Design principle: **predictability over clever inference.** Every command does exactly one well-defined thing, and effects compose. If you can get a result by combining simple commands, Azimuth doesn't add a separate "smart" feature for it.
 
 ## Highlights

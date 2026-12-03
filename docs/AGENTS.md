@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-01 | Updated: 2026-10-25 -->
+<!-- Generated: 2026-07-01 | Updated: 2026-12-03 -->
 
 # docs/
 
@@ -37,6 +37,15 @@ inline design-token stylesheet.
   `aria-current`), not a JS toggle, and nothing redirects by browser language. Each page's `<head>` lists
   `hreflang` en, ko and x-default (the English page) and its own canonical; `sitemap.xml` repeats the pairs.
   The only script left is the release fetch on index, which labels the download button by `<html lang>`.
+- **Search wording.** The `<h1>` holds two spans, the wordmark and the tagline, so the main heading says what
+  the app is; keep a descriptive phrase in it. The Korean title, description and the comparison FAQ use
+  everyday Korean terms (`맥`, `화면 분할`, `창 관리`), and the English FAQ names Rectangle and Magnet. Keep
+  that answer to what Azimuth does; do not state what those apps lack.
+- **Structured data limits.** The JSON-LD `SoftwareApplication` gets no rich result: Google requires
+  `aggregateRating` or `review` for one, and a self-made rating breaks its guidelines, so never add one. FAQ
+  rich results no longer exist, so the FAQ has no `FAQPage` markup. Because the site is a subdirectory, Google
+  shows the domain's site name and favicon (ai-scream.ai), not Azimuth's. The Korean page's JSON-LD stays in
+  English (the generator does not translate script contents); its visible text and meta tags are Korean.
 - **Keep counts in sync with code.** "N commands" / "N shortcuts" strings must match
   `WindowCommand.menuCommands` (currently **34**). In manual.html this is hardcoded in three
   spots (shortcuts heading + "all N unique key combinations" note, EN+KO each).
