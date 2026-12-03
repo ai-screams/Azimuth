@@ -40,7 +40,12 @@ inline design-token stylesheet.
 - **Search wording.** The `<h1>` holds two spans, the wordmark and the tagline, so the main heading says what
   the app is; keep a descriptive phrase in it. The Korean title, description and the comparison FAQ use
   everyday Korean terms (`맥`, `화면 분할`, `창 관리`), and the English FAQ names Rectangle and Magnet. Keep
-  that answer to what Azimuth does; do not state what those apps lack.
+  that answer to what Azimuth does; do not state what those apps lack. Korean copy calls the Accessibility
+  permission by its Korean System Settings name, `손쉬운 사용`.
+- **Accessible names keep the visible text.** A link or button whose visible label is text gets no
+  `aria-label`, or one that starts with that text (`View on GitHub (opens in new tab)`). A different name
+  breaks voice control ("click View on GitHub") and Lighthouse's `label-content-name-mismatch`. The download
+  buttons have none, so the release fetch's label is also their name.
 - **Structured data limits.** The JSON-LD `SoftwareApplication` gets no rich result: Google requires
   `aggregateRating` or `review` for one, and a self-made rating breaks its guidelines, so never add one. FAQ
   rich results no longer exist, so the FAQ has no `FAQPage` markup. Because the site is a subdirectory, Google
