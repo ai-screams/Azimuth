@@ -37,6 +37,12 @@ nonisolated enum CheatSheetKeyboard {
 
     static let keyCodes = Set(rows.joined().compactMap(\.keyCode))
 
+    /// 보통 키 한 칸(pt)과 키 사이 간격(pt). 화면(`CheatSheetView`)과 hover 배율(`CheatSheetHover`)의 테스트가 같은 값을 본다.
+    /// 숫자 줄(14키)이 약 700pt에 들어가는 크기. 58pt로 그렸더니 900pt가 넘어 갤러리 창에서 잘렸다.
+    static let keyWidth = 44.0
+    static let keyHeight = 60.0
+    static let spacing = 4.0
+
     /// 자판 너비(키 너비 배수): 맨 위 줄에서 Delete를 1.5로 본 너비.
     static let widthUnits = 14.5
 
@@ -47,6 +53,18 @@ nonisolated enum CheatSheetKeyboard {
             let fixed = row.compactMap(\.units).reduce(0, +) * unit + Double(row.count - 1) * spacing
             return row.map { $0.units.map { $0 * unit } ?? total - fixed }
         }
+    }
+}
+
+/// 마우스가 올라간 키를 얼마나 키울지(#226). 보통 키(44×60pt)는 `maxScale`배, 넓은 키는 한쪽으로 `maxGrowth`pt까지만
+/// 커진다. 같은 배율로 키우면 Space(약 500pt)는 양옆으로 약 25pt씩 커져 화살표 키를 덮는다.
+nonisolated enum CheatSheetHover {
+    static let maxScale = 1.1
+    /// 한쪽으로 커지는 최대 폭(pt). 키 사이 간격(`CheatSheetKeyboard.spacing`)보다 작아야 이웃 키에 닿지 않는다.
+    static let maxGrowth = 3.0
+
+    static func scale(width: Double, height: Double) -> Double {
+        min(maxScale, 1 + 2 * maxGrowth / max(width, height))
     }
 }
 

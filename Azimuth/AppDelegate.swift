@@ -77,8 +77,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shortcut: { [weak self] command in self?.boundShortcut(for: command) },
         soundEnabled: { [weak self] in self?.preferencesStore.soundFeedbackEnabled ?? false }
     )
-    /// 수정키를 누르고 있으면 뜨는 단축키 치트시트(#182). 실제로 등록된 바인딩만 그린다.
-    lazy var cheatSheetController = CheatSheetController { [weak self] in self?.registeredBindings() ?? [] }
+    /// 수정키를 누르고 있으면 뜨는 단축키 치트시트(#182). 실제로 등록된 바인딩만 그리고, 키를 클릭하면 실행한다(#226).
+    lazy var cheatSheetController = CheatSheetController(
+        bindings: { [weak self] in self?.registeredBindings() ?? [] },
+        run: { [weak self] command in self?.runCommand(command) }
+    )
     /// 이름으로 명령을 찾아 실행하는 팔레트(#183). 실행은 단축키와 같은 `runCommand`로 간다.
     lazy var commandPaletteController = CommandPaletteController(dependencies: .init(
         tracker: frontmostAppTracker,

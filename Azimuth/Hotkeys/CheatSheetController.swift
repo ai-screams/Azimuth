@@ -3,6 +3,7 @@
 //  Azimuth
 //
 //  단축키 치트시트(#182)를 띄우고 닫는다. 수정키 변화와 키 누름을 전역 이벤트 감시로 받는다.
+//  패널의 키를 클릭하면 단축키와 같은 경로로 그 명령을 실행하고 패널을 닫는다(#226).
 //  손쉬운 사용 권한만으로 다른 앱 위의 `.flagsChanged`·`.keyDown`이 오고 입력 모니터링 권한은 묻지 않는다
 //  (macOS 27 서명 빌드 실기). 수정키 마스크와 "키가 눌렸다"는 사실만 쓰고, 키코드·글자는 읽지도 기록하지도 않는다.
 //  언제 띄우고 닫을지는 `CheatSheetTrigger`, 어느 키에 어떤 명령인지는 `CheatSheetLayer`가 정한다.
@@ -15,14 +16,17 @@ import SwiftUI
 final class CheatSheetController {
     /// 지금 실제로 등록된 바인딩(꺼진 명령·등록 실패 제외). 수정키가 바뀔 때마다 묻는다.
     private let bindings: () -> [HotkeyBinding]
+    /// 키를 클릭했을 때(#226). 단축키와 같은 실행 경로로 보내며, 그 경로가 `commandRan()`으로 패널을 닫는다.
+    private let run: (WindowCommand) -> Void
     private var monitors: [Any] = []
     private var state = CheatSheetTrigger.State.idle
     private var timer: Timer?
     private var delay: TimeInterval = CheatSheetDelay.standard.seconds
     private lazy var panel = makePanel()
 
-    init(bindings: @escaping () -> [HotkeyBinding]) {
+    init(bindings: @escaping () -> [HotkeyBinding], run: @escaping (WindowCommand) -> Void) {
         self.bindings = bindings
+        self.run = run
     }
 
     /// 켜기: 설정이 켜져 있고 권한이 있으며 단축키 녹화 중이 아닐 때. 끄면 감시를 떼고 패널을 닫는다.
@@ -108,14 +112,13 @@ final class CheatSheetController {
             panel.orderOut(nil)
             return
         }
-        let hosting = NSHostingController(rootView: CheatSheetPanelContent(layer: layer))
-        hosting.sizingOptions = []
-        let size = hosting.sizeThatFits(in: CGSize(
-            width: CGFloat.greatestFiniteMagnitude,
-            height: .greatestFiniteMagnitude
-        ))
+        let content = CheatSheetPanelContent(layer: layer) { [weak self] command in self?.run(command) }
+        let hosting = FirstClickHostingView(rootView: content)
+        // 내용의 이상적인 크기(`.fixedSize()`)만 제약으로 두고, 그 크기로 패널을 맞춘다.
+        hosting.sizingOptions = [.intrinsicContentSize]
+        let size = hosting.fittingSize
         let wasVisible = panel.isVisible
-        panel.contentViewController = hosting
+        panel.contentView = hosting
         panel.setContentSize(size)
         if !wasVisible {
             // "동작 줄이기"면 나타나는 애니메이션 없이. 보는 중에 바꿀 수 있어 띄울 때마다 읽는다.
@@ -127,8 +130,9 @@ final class CheatSheetController {
         panel.orderFrontRegardless()
     }
 
-    /// 제목 없는 비활성 패널: 포커스를 뺏지 않고 클릭을 통과시킨다. 제목이 없어야 `updateActivationPolicy`가
-    /// Dock 아이콘을 띄우지 않는다. 전체 화면 앱 위와 모든 Space에서 보인다.
+    /// 제목 없는 비활성 패널: 클릭은 받지만(#226, 키를 눌러 실행) Azimuth를 앞으로 가져오지 않고 key 창도 되지 않아,
+    /// 쓰던 앱이 계속 키 입력을 받는다. 제목이 없어야 `updateActivationPolicy`가 Dock 아이콘을 띄우지 않는다.
+    /// 전체 화면 앱 위와 모든 Space에서 보인다.
     private func makePanel() -> NSPanel {
         let panel = NSPanel(
             contentRect: .zero,
@@ -139,7 +143,6 @@ final class CheatSheetController {
         panel.isFloatingPanel = true
         panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
-        panel.ignoresMouseEvents = true
         panel.hidesOnDeactivate = false
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -151,10 +154,19 @@ final class CheatSheetController {
 /// 패널 바탕: 시스템 재질 위에 키보드 지도.
 private struct CheatSheetPanelContent: View {
     let layer: CheatSheetLayer
+    let run: (WindowCommand) -> Void
     private let shape = RoundedRectangle(cornerRadius: CheatSheetView.cornerRadius, style: .continuous)
 
     var body: some View {
-        CheatSheetView(layer: layer)
+        CheatSheetView(layer: layer, run: run)
             .background(.regularMaterial, in: shape)
+    }
+}
+
+/// 첫 클릭부터 받는 호스팅 보기. 패널은 key 창이 되지 않고 앱도 앞에 오지 않으므로 모든 클릭이 "비활성 창의 첫 클릭"이고,
+/// 기본값(false)이면 AppKit이 그 클릭을 보기에 넘기지 않는다. SwiftUI `allowsWindowActivationEvents`는 macOS 15부터라 쓰지 않는다.
+private final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for _: NSEvent?) -> Bool {
+        true
     }
 }

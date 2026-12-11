@@ -30,6 +30,18 @@ extension CommandEngineTests {
         expectName("rows share one width", "\(rowTotals)", "[690]")
         expectName("fill keys are not narrower than a key", "\(widths.joined().allSatisfy { $0 >= 44 })", "true")
 
+        // 마우스가 올라간 키는 살짝 커지되 키 사이 간격을 넘지 않는다(#226). 간격 검사는 화면이 쓰는 키 크기와 간격으로 한다.
+        // 이것을 실패시키는 것: 배율 상한을 빼는 것(30×20pt 항목이 1.2배), 넓은 키의 증가 폭 제한을 빼거나 짧은 변을
+        // 기준으로 계산하는 것(Space가 양옆으로 약 25pt씩 커져 화살표 키를 덮음), 간격을 증가 폭(3pt) 이하로 줄이는 것.
+        expectName("hover scale of a key", "\(CheatSheetHover.scale(width: 44, height: 60))", "1.1")
+        expectName("small items stop at the cap", "\(CheatSheetHover.scale(width: 30, height: 20))", "1.1")
+        let keyHeight = CheatSheetKeyboard.keyHeight, gap = CheatSheetKeyboard.spacing
+        let mapWidths = CheatSheetKeyboard.widths(unit: CheatSheetKeyboard.keyWidth, spacing: gap)
+        let hoverGrowth = mapWidths.joined().map { width in
+            max(width, keyHeight) * (CheatSheetHover.scale(width: width, height: keyHeight) - 1) / 2
+        }
+        expectName("hovered keys stay inside the gap", "\(hoverGrowth.allSatisfy { $0 < gap })", "true")
+
         // 두 프리셋의 모든 바인딩이 지도 위에 있다(다른 키 줄은 사용자 지정용).
         let offMap = HotkeyPreset.allCases.flatMap(\.bindings).filter { !CheatSheetKeyboard.keyCodes.contains($0.keyCode) }
         expectName("every preset key is on the map", "\(offMap.count)", "0")
