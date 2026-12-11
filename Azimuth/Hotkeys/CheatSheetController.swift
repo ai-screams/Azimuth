@@ -165,7 +165,9 @@ private struct CheatSheetPanelContent: View {
 
 /// 첫 클릭부터 받는 호스팅 보기. 패널은 key 창이 되지 않고 앱도 앞에 오지 않으므로 모든 클릭이 "비활성 창의 첫 클릭"이고,
 /// 기본값(false)이면 AppKit이 그 클릭을 보기에 넘기지 않는다. SwiftUI `allowsWindowActivationEvents`는 macOS 15부터라 쓰지 않는다.
-private final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
+/// 패널 내용 하나만 담으므로 제네릭으로 두지 않는다. Xcode 26.3(Swift 6.2.4)은 제네릭 하위 클래스(`<Content: View>`)의
+/// deinit을 Release로 최적화하다 컴파일러가 죽었다(v2.1.0 출시 빌드, `EarlyPerfInliner`). CI의 Release archive가 이것을 잡는다.
+private final class FirstClickHostingView: NSHostingView<CheatSheetPanelContent> {
     override func acceptsFirstMouse(for _: NSEvent?) -> Bool {
         true
     }
