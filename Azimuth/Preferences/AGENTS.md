@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-06-19 | Updated: 2026-10-24 -->
+<!-- Generated: 2026-06-19 | Updated: 2026-12-11 -->
 
 # Preferences
 
@@ -9,7 +9,7 @@ Persistence for user settings. A thin wrapper over UserDefaults.
 ## Key Files
 | File | Description |
 |------|-------------|
-| `PreferencesStore.swift` | `@MainActor`. `activePreset: HotkeyPreset` (key `activeHotkeyPreset`, default `.standard`), `soundFeedbackEnabled: Bool` (key `soundFeedbackEnabled`, defaults to true when unset — an `object(forKey:)` nil check distinguishes "unset" from "false"), `notifyOnCommandFailure: Bool` (key `notifyOnCommandFailure`, default false — opt-in, and the notification authorization is requested only at the moment it is switched on), `undoDepth: Int` (key `undoDepth`, default 5, 1–20) and `undoWindowCapacity: Int` (key `undoWindowCapacity`, default 64, 1–256) — both from `UndoHistory`'s `BoundedIntSetting`s, default when unset and clamped on both read and write (#170), `cheatSheetEnabled: Bool` (key `cheatSheetEnabled`, default true) and `cheatSheetDelay: CheatSheetDelay` (key `cheatSheetDelayMilliseconds`, stored as milliseconds, unknown values read as 0.8 s) (#182), `commandPaletteEnabled` (default true), `commandPaletteShortcut` (key `commandPaletteShortcut`, JSON `HotkeyShortcut`; the default ⌃⌥P is never stored, so `hasCustomCommandPaletteShortcut` is just "a value is stored"; unreadable data reads as the default) and `commandPaletteRecent` (identifiers, newest first, capped at 5) (#183) |
+| `PreferencesStore.swift` | `@MainActor`. `activePreset: HotkeyPreset` (key `activeHotkeyPreset`, default `.standard`), `soundFeedbackEnabled: Bool` (key `soundFeedbackEnabled`, defaults to true when unset — `bool(forKey:default:)` checks `object(forKey:)` for nil to tell "unset" from "false", and the other default-true flags read through it too), `notifyOnCommandFailure: Bool` (key `notifyOnCommandFailure`, default false — opt-in, and the notification authorization is requested only at the moment it is switched on), `undoDepth: Int` (key `undoDepth`, default 5, 1–20) and `undoWindowCapacity: Int` (key `undoWindowCapacity`, default 64, 1–256) — both from `UndoHistory`'s `BoundedIntSetting`s, default when unset and clamped on both read and write (#170), `cheatSheetEnabled: Bool` (key `cheatSheetEnabled`, default true) and `cheatSheetDelay: CheatSheetDelay` (key `cheatSheetDelayMilliseconds`, stored as milliseconds, unknown values read as 0.8 s) (#182), `commandPaletteEnabled` (default true), `commandPaletteShortcut` (key `commandPaletteShortcut`, JSON `HotkeyShortcut`; the default ⌃⌥P is never stored, so `hasCustomCommandPaletteShortcut` is just "a value is stored"; unreadable data reads as the default) and `commandPaletteRecent` (identifiers, newest first, capped at 5) (#183) |
 
 ## For AI Agents
 

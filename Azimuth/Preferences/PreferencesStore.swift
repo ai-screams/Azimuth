@@ -67,6 +67,12 @@ final class PreferencesStore {
         return setting.clamped(defaults.integer(forKey: key))
     }
 
+    /// 값이 없으면 `defaultValue`. `defaults.bool`은 값이 없을 때 false라, 켜짐이 기본인 설정은 이것으로 읽는다.
+    private func bool(forKey key: String, default defaultValue: Bool) -> Bool {
+        guard defaults.object(forKey: key) != nil else { return defaultValue }
+        return defaults.bool(forKey: key)
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         migrateAccessibilityPromptHistory()
@@ -112,10 +118,7 @@ final class PreferencesStore {
 
     /// 수정키를 누르고 있으면 단축키 치트시트를 띄울지(#182). 미설정 시 켜짐.
     var cheatSheetEnabled: Bool {
-        get {
-            guard defaults.object(forKey: cheatSheetEnabledKey) != nil else { return true }
-            return defaults.bool(forKey: cheatSheetEnabledKey)
-        }
+        get { bool(forKey: cheatSheetEnabledKey, default: true) }
         set {
             defaults.set(newValue, forKey: cheatSheetEnabledKey)
         }
@@ -134,10 +137,7 @@ final class PreferencesStore {
 
     /// 명령 팔레트 단축키를 등록할지(#183). 미설정 시 켜짐.
     var commandPaletteEnabled: Bool {
-        get {
-            guard defaults.object(forKey: commandPaletteEnabledKey) != nil else { return true }
-            return defaults.bool(forKey: commandPaletteEnabledKey)
-        }
+        get { bool(forKey: commandPaletteEnabledKey, default: true) }
         set {
             defaults.set(newValue, forKey: commandPaletteEnabledKey)
         }
@@ -173,10 +173,7 @@ final class PreferencesStore {
 
     /// 명령 실패 시 비프음 재생 여부. 미설정 시 기본 활성화.
     var soundFeedbackEnabled: Bool {
-        get {
-            guard defaults.object(forKey: soundFeedbackKey) != nil else { return true }
-            return defaults.bool(forKey: soundFeedbackKey)
-        }
+        get { bool(forKey: soundFeedbackKey, default: true) }
         set {
             defaults.set(newValue, forKey: soundFeedbackKey)
         }
