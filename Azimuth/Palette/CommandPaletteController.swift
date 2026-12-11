@@ -31,7 +31,7 @@ final class CommandPaletteController: NSObject, NSWindowDelegate {
     private let dependencies: Dependencies
     private let model: CommandPaletteModel
     private lazy var panel = makePanel()
-    private lazy var outline = PreviewOutlineWindow()
+    private lazy var outline = makeOutline()
     private var preview: CommandPalettePreviewContext?
     /// 한 번 연 동안 실행했는지. 실행 뒤 닫히기 전에 Return이 한 번 더 와도 두 번 실행하지 않는다.
     private var submitted = false
@@ -207,25 +207,28 @@ final class CommandPaletteController: NSObject, NSWindowDelegate {
         panel.setFrame(frame, display: true)
     }
 
+    /// 공통 설정은 `NSPanel+Overlay`. 이 패널만 key가 되어 글자를 받고, key를 잃으면 닫는다(`windowDidResignKey`).
     private func makePanel() -> NSPanel {
         let panel = CommandPalettePanel(
-            contentRect: NSRect(x: 0, y: 0, width: CommandPaletteView.width, height: 120),
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: true
+            overlayLevel: .floating,
+            floating: true,
+            contentRect: NSRect(x: 0, y: 0, width: CommandPaletteView.width, height: 120)
         )
-        panel.isFloatingPanel = true
-        panel.level = .floating
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
-        panel.hidesOnDeactivate = false
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
         panel.delegate = self
         let hosting = NSHostingController(rootView: CommandPaletteView(model: model))
         hosting.sizingOptions = []
         panel.contentViewController = hosting
         return panel
+    }
+
+    /// 고른 명령이 창을 놓을 자리의 점선 윤곽. 클릭을 받지 않고(아래 창으로 넘긴다) 그림자와 나타나는 애니메이션이 없다.
+    private func makeOutline() -> NSPanel {
+        let outline = NSPanel(overlayLevel: .floating, floating: false)
+        outline.ignoresMouseEvents = true
+        outline.hasShadow = false
+        outline.animationBehavior = .none
+        outline.contentView = NSHostingView(rootView: PreviewOutlineView())
+        return outline
     }
 
     /// 다른 곳을 눌러 key를 잃으면 닫는다(Spotlight와 같다).
@@ -238,27 +241,6 @@ final class CommandPaletteController: NSObject, NSWindowDelegate {
 private final class CommandPalettePanel: NSPanel {
     override var canBecomeKey: Bool {
         true
-    }
-}
-
-/// 고른 명령이 창을 놓을 자리의 점선 윤곽. 클릭을 받지 않고 Azimuth를 활성화하지 않는다.
-private final class PreviewOutlineWindow: NSPanel {
-    init() {
-        super.init(
-            contentRect: .zero,
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: true
-        )
-        level = .floating
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
-        ignoresMouseEvents = true
-        hidesOnDeactivate = false
-        isOpaque = false
-        backgroundColor = .clear
-        hasShadow = false
-        animationBehavior = .none
-        contentView = NSHostingView(rootView: PreviewOutlineView())
     }
 }
 

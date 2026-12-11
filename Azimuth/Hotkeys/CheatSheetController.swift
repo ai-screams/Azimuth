@@ -22,7 +22,8 @@ final class CheatSheetController {
     private var state = CheatSheetTrigger.State.idle
     private var timer: Timer?
     private var delay: TimeInterval = CheatSheetDelay.standard.seconds
-    private lazy var panel = makePanel()
+    /// 클릭은 받지만(#226, 키를 눌러 실행) key 창이 되지 않아 쓰던 앱이 계속 키 입력을 받는다. 공통 설정은 `NSPanel+Overlay`.
+    private lazy var panel = NSPanel(overlayLevel: .statusBar, floating: true)
 
     init(bindings: @escaping () -> [HotkeyBinding], run: @escaping (WindowCommand) -> Void) {
         self.bindings = bindings
@@ -128,26 +129,6 @@ final class CheatSheetController {
         }
         // 활성화하지 않고 앞에만 둔다. 지금 쓰는 앱이 키 입력을 계속 받아야 한다.
         panel.orderFrontRegardless()
-    }
-
-    /// 제목 없는 비활성 패널: 클릭은 받지만(#226, 키를 눌러 실행) Azimuth를 앞으로 가져오지 않고 key 창도 되지 않아,
-    /// 쓰던 앱이 계속 키 입력을 받는다. 제목이 없어야 `updateActivationPolicy`가 Dock 아이콘을 띄우지 않는다.
-    /// 전체 화면 앱 위와 모든 Space에서 보인다.
-    private func makePanel() -> NSPanel {
-        let panel = NSPanel(
-            contentRect: .zero,
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: true
-        )
-        panel.isFloatingPanel = true
-        panel.level = .statusBar
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
-        panel.hidesOnDeactivate = false
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
-        return panel
     }
 }
 
