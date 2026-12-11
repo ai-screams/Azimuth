@@ -50,6 +50,18 @@ nonisolated enum CheatSheetKeyboard {
     }
 }
 
+/// 마우스가 올라간 키를 얼마나 키울지(#226). 보통 키(44×60pt)는 `maxScale`배, 넓은 키는 한쪽으로 `maxGrowth`pt까지만
+/// 커진다. 같은 배율로 키우면 Space(약 500pt)는 양옆으로 약 20pt씩 커져 화살표 키를 덮는다.
+nonisolated enum CheatSheetHover {
+    static let maxScale = 1.1
+    /// 한쪽으로 커지는 최대 폭(pt). 키 사이 간격(4pt)보다 작아야 이웃 키에 닿지 않는다.
+    static let maxGrowth = 3.0
+
+    static func scale(width: Double, height: Double) -> Double {
+        min(maxScale, 1 + 2 * maxGrowth / max(width, height))
+    }
+}
+
 /// 누르고 있는 수정키 조합 하나의 명령들. 수정키가 정확히 같은 바인딩만 들어간다(⌃⌥와 ⌃⌥⇧는 다른 층).
 nonisolated struct CheatSheetLayer: Equatable {
     let modifiers: UInt32

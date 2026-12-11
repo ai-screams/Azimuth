@@ -4,7 +4,7 @@
 //
 //  단축키 치트시트(#182, C1 키보드 지도). 누르고 있는 수정키 층의 명령을 자판 위 키에 그림과 짧은 이름으로
 //  올리고, 쓰지 않는 키는 흐리게 그린다. 위에는 누른 수정키와 층 이름, 닫는 법 안내.
-//  명령이 있는 키와 "Other keys" 항목은 클릭하면 그 명령을 실행하고(#226), 마우스가 올라가면 강조한다.
+//  명령이 있는 키와 "Other keys" 항목은 클릭하면 그 명령을 실행하고(#226), 마우스가 올라가면 강조하며 살짝 키운다.
 //  어떤 키에 어떤 명령이 오는지는 `CheatSheetLayer`가 정한다.
 //
 
@@ -73,14 +73,24 @@ struct CheatSheetView: View {
     }
 }
 
-/// 마우스가 올라간 항목의 강조. 클릭하면 그 명령이 실행된다는 표시라 선택 표시(`selectionGlass`)와 같은 모양을 쓴다.
+/// 마우스가 올라간 항목의 강조. 클릭하면 그 명령이 실행된다는 표시라 선택 표시(`selectionGlass`)와 같은 모양을 쓰고,
+/// 살짝 키운다(배율은 `CheatSheetHover`). 동작 줄이기(Reduce Motion)가 켜져 있으면 키우지 않고 색만 바꾼다.
 private struct HoverHighlight: ViewModifier {
     let shape: RoundedRectangle
     @State private var isHovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
+        let grows = isHovered && !reduceMotion
         content
             .selectionGlass(isHovered, in: shape)
+            // 그릴 때만 키운다. 자리와 패널 크기는 그대로라 옆 키가 밀리지 않고 패널도 크기를 다시 맞추지 않는다.
+            .visualEffect { effect, geometry in
+                let scale = CheatSheetHover.scale(width: geometry.size.width, height: geometry.size.height)
+                return effect.scaleEffect(grows ? scale : 1)
+            }
+            .zIndex(isHovered ? 1 : 0) // 커진 항목을 옆 항목 위에 그린다
+            .animation(.snappy(duration: 0.15), value: grows)
             .onHover { isHovered = $0 }
     }
 }
