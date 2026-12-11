@@ -39,7 +39,7 @@ Design principle: **predictability over clever inference.** Every command does e
 - **Two presets** — Standard (arrow keys) and Vim (HJKL), each fully customizable with conflict warnings.
 - **Menu-bar popover** — click the menu bar icon for all 34 commands as tiles, the permission status and the last failure reason; right-click for the menu.
 - **Command palette** — press `⌃⌥P`, type part of a command's name, and press Return. A dashed outline shows where the window will go first.
-- **Shortcut cheat sheet** — hold a shortcut's modifier keys (such as `⌃⌥`) for a moment to see which key does what.
+- **Shortcut cheat sheet** — hold a shortcut's modifier keys (such as `⌃⌥`) for a moment to see which key does what, and click a key to run it.
 - **Guided first run** — a short guide on first launch and a practice window for Left 1/2, Maximize and Undo.
 - **Installer cleanup** — after you install from the DMG, Azimuth offers once to eject the disk image and move it to the Trash.
 - **Automatic updates** — Azimuth checks for new releases and updates in place (via Sparkle), or check on demand from the menu bar popover or Settings → About. Updates are Apple-notarized **and** EdDSA-signature verified.
