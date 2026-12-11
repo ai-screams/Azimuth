@@ -47,6 +47,8 @@
       --accent:      #4a7fc1;
       --accent-soft: #6494cc;
       --accent-glow: rgba(74,127,193,0.18);
+      /* Accent for text: at least 4.5:1 on --bg, --bg-card, --bg-hero and --surface. --accent is for fills. */
+      --accent-text: #3c6fae;
 
       --bg:          #f5f6f8;
       --bg-card:     #ffffff;
@@ -58,7 +60,7 @@
       --text:        #1a1e2a;
       --text-mid:    #3a4050;
       --text-muted:  #585f6e;
-      --text-faint:  #6e7580;
+      --text-faint:  #676d78;
 
       --keycap-bg:   #ffffff;
       --keycap-border: #c8cdd8;
@@ -107,6 +109,7 @@
         --accent:      #5a8fd4;
         --accent-soft: #7aaae0;
         --accent-glow: rgba(90,143,212,0.2);
+        --accent-text: #5a8fd4;
 
         --bg:          #0d1117;
         --bg-card:     #161b27;
@@ -117,8 +120,8 @@
 
         --text:        #e8ecf4;
         --text-mid:    #b8c0d0;
-        --text-muted:  #7a8499;
-        --text-faint:  #7c8597;
+        --text-muted:  #818b9f;
+        --text-faint:  #828a9c;
 
         --keycap-bg:   #1e2640;
         --keycap-border: #334266;
@@ -167,7 +170,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    a { color: var(--accent); text-decoration: none; }
+    a { color: var(--accent-text); text-decoration: none; }
     a:hover { text-decoration: underline; }
     a:focus-visible {
       outline: 2px solid var(--accent);
@@ -260,7 +263,7 @@
       font-weight: 650;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: var(--accent);
+      color: var(--accent-text);
       margin-bottom: 0.75rem;
     }
 
@@ -391,7 +394,7 @@
       border-radius: 50%;
       background: var(--accent-glow);
       border: 1px solid rgba(74,127,193,0.3);
-      color: var(--accent);
+      color: var(--accent-text);
       font-size: 0.78rem;
       font-weight: 700;
       margin-bottom: 0.8rem;
@@ -684,7 +687,7 @@
       font-size: 0.8rem;
       color: var(--text-muted);
     }
-    .footer-links a:hover { color: var(--accent); }
+    .footer-links a:hover { color: var(--accent-text); }
 
     /* ─── Responsive tweaks ──────────────────────────────────────── */
     @media (max-width: 720px) {
