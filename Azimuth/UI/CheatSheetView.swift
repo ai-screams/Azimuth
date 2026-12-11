@@ -3,7 +3,8 @@
 //  Azimuth
 //
 //  단축키 치트시트(#182, C1 키보드 지도). 누르고 있는 수정키 층의 명령을 자판 위 키에 그림과 짧은 이름으로
-//  올리고, 쓰지 않는 키는 흐리게 그린다. 위에는 누른 수정키와 층 이름, "Release to close".
+//  올리고, 쓰지 않는 키는 흐리게 그린다. 위에는 누른 수정키와 층 이름, 닫는 법 안내.
+//  명령이 있는 키와 "Other keys" 항목은 클릭하면 그 명령을 실행하고(#226), 마우스가 올라가면 강조한다.
 //  어떤 키에 어떤 명령이 오는지는 `CheatSheetLayer`가 정한다.
 //
 
@@ -11,6 +12,8 @@ import SwiftUI
 
 struct CheatSheetView: View {
     let layer: CheatSheetLayer
+    /// 키를 클릭했을 때. 실행과 패널 닫기는 부르는 쪽(`CheatSheetController`)이 한다.
+    let run: (WindowCommand) -> Void
 
     /// 숫자 줄(14키)이 약 700pt에 들어가는 크기. 58pt로 그렸더니 900pt가 넘어 갤러리 창에서 잘렸다.
     static let keySize = CGSize(width: 44, height: 60)
@@ -30,7 +33,8 @@ struct CheatSheetView: View {
                             KeyCell(
                                 keyCode: key.keyCode,
                                 command: key.keyCode.flatMap { layer.mapped[$0] },
-                                width: Self.widths[rowIndex][keyIndex]
+                                width: Self.widths[rowIndex][keyIndex],
+                                run: run
                             )
                         }
                     }
@@ -55,7 +59,7 @@ struct CheatSheetView: View {
             .accessibilityLabel(CarbonModifier.glyphs(for: layer.modifiers))
             Text(layer.title).font(.headline)
             Spacer(minLength: 24)
-            Text("Release to close").font(.caption).foregroundStyle(.secondary)
+            Text("Click a key to run · Release to close").font(.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -63,13 +67,43 @@ struct CheatSheetView: View {
         HStack(spacing: 14) {
             Text("Other keys").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             ForEach(Array(layer.others.enumerated()), id: \.offset) { _, item in
-                HStack(spacing: 6) {
-                    CommandGlyphView(command: item.command)
-                    Text(item.command.displayName).font(.caption)
-                    KeycapsView(shortcut: item.shortcut)
-                }
+                OtherKeyItem(item: item, run: run)
             }
         }
+    }
+}
+
+/// 마우스가 올라간 항목의 강조. 클릭하면 그 명령이 실행된다는 표시라 선택 표시(`selectionGlass`)와 같은 모양을 쓴다.
+private struct HoverHighlight: ViewModifier {
+    let shape: RoundedRectangle
+    @State private var isHovered = false
+
+    func body(content: Content) -> some View {
+        content
+            .selectionGlass(isHovered, in: shape)
+            .onHover { isHovered = $0 }
+    }
+}
+
+private struct OtherKeyItem: View {
+    let item: HotkeyShortcutCommand
+    let run: (WindowCommand) -> Void
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        Button { run(item.command) } label: {
+            HStack(spacing: 6) {
+                CommandGlyphView(command: item.command)
+                Text(item.command.displayName).font(.caption)
+                KeycapsView(shortcut: item.shortcut)
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .modifier(HoverHighlight(shape: shape))
+        .padding(.horizontal, -6) // 글자는 "Other keys"와 같은 간격에 두고 강조 바탕만 양옆으로 넓힌다
     }
 }
 
@@ -77,9 +111,24 @@ private struct KeyCell: View {
     let keyCode: UInt32?
     let command: WindowCommand?
     let width: CGFloat
+    let run: (WindowCommand) -> Void
+
+    private var shape: RoundedRectangle {
+        AdaptiveShapes.inner(outer: CheatSheetView.cornerRadius, inset: CheatSheetView.padding, minimum: 7)
+    }
 
     var body: some View {
-        let shape = AdaptiveShapes.inner(outer: CheatSheetView.cornerRadius, inset: CheatSheetView.padding, minimum: 7)
+        if let command {
+            Button { run(command) } label: { face.contentShape(shape) }
+                .buttonStyle(.plain)
+                .modifier(HoverHighlight(shape: shape))
+                .accessibilityLabel(accessibilityText)
+        } else {
+            face.accessibilityHidden(true)
+        }
+    }
+
+    private var face: some View {
         VStack(spacing: 2) {
             HStack {
                 Text(keyCode.map(HotkeyShortcut.keyLabel(for:)) ?? "")
@@ -103,8 +152,6 @@ private struct KeyCell: View {
         .background(command == nil ? Color.primary.opacity(0.03) : Color.primary.opacity(0.08), in: shape)
         .overlay { shape.stroke(Color.primary.opacity(command == nil ? 0.08 : 0.2), lineWidth: 0.5) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText)
-        .accessibilityHidden(command == nil)
     }
 
     private var accessibilityText: String {
