@@ -15,9 +15,9 @@ struct CheatSheetView: View {
     /// 키를 클릭했을 때. 실행과 패널 닫기는 부르는 쪽(`CheatSheetController`)이 한다.
     let run: (WindowCommand) -> Void
 
-    /// 숫자 줄(14키)이 약 700pt에 들어가는 크기. 58pt로 그렸더니 900pt가 넘어 갤러리 창에서 잘렸다.
-    static let keySize = CGSize(width: 44, height: 60)
-    private static let spacing: CGFloat = 4
+    /// 키 크기와 간격은 hover 배율 테스트도 보도록 `CheatSheetKeyboard`에 둔다.
+    static let keySize = CGSize(width: CheatSheetKeyboard.keyWidth, height: CheatSheetKeyboard.keyHeight)
+    private static let spacing = CheatSheetKeyboard.spacing
     /// 패널 바탕(`CheatSheetController`)의 모서리와 키 칸까지의 여백. 키 칸 모서리는 둘에서 정한다.
     static let cornerRadius: CGFloat = 16
     static let padding: CGFloat = 18
