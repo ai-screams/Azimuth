@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-01 | Updated: 2026-12-03 -->
+<!-- Generated: 2026-07-01 | Updated: 2026-12-11 -->
 
 # docs/
 
@@ -42,6 +42,9 @@ inline design-token stylesheet.
   everyday Korean terms (`맥`, `화면 분할`, `창 관리`), and the English FAQ names Rectangle and Magnet. Keep
   that answer to what Azimuth does; do not state what those apps lack. Korean copy calls the Accessibility
   permission by its Korean System Settings name, `손쉬운 사용`.
+- **macOS tiling FAQ.** It quotes Apple's menu names (`Window > Move & Resize`, Korean `윈도우 > 이동 및 크기 조절`)
+  from the Mac User Guide page "Mac window tiling icons & keyboard shortcuts", and its only claim about what
+  macOS lacks is thirds and two-thirds. Recheck that page when a new macOS ships.
 - **Accessible names keep the visible text.** A link or button whose visible label is text gets no
   `aria-label`, or one that starts with that text (`View on GitHub (opens in new tab)`). A different name
   breaks voice control ("click View on GitHub") and Lighthouse's `label-content-name-mismatch`. The download
