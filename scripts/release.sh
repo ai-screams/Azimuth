@@ -68,9 +68,24 @@ print "▸ Azimuth $VERSION (build $BUILD_NUMBER) 배포본 빌드 (team=$DEVELO
 rm -rf "$BUILD_DIR" "$DIST_DIR"
 mkdir -p "$BUILD_DIR" "$DIST_DIR"
 
+# xcodebuild 출력은 파일로 받는다. 성공하면 끝 세 줄만, 실패하면 오류 줄(앞뒤 문맥 포함)과 끝 40줄을 보이고 멈춘다.
+# 끝 세 줄만 보이던 때는 v2.1.0의 컴파일 실패가 "실패했다"는 요약만 남기고 오류 문장을 잃었다.
+run_xcodebuild() {
+    local log="$1"; shift
+    if xcodebuild "$@" > "$log" 2>&1; then
+        tail -3 "$log"
+        return
+    fi
+    print -u2 "release: xcodebuild 실패. 오류 줄($log):"
+    grep -n -B 2 -A 12 -E "error:|Stack dump:" "$log" | head -n 200 >&2 || true
+    print -u2 "release: 로그 끝 40줄:"
+    tail -40 "$log" >&2
+    exit 1
+}
+
 # ── 1) Archive (Release + Hardened Runtime, Developer ID 서명) ────────────────
 print "▸ [1/6] archive…"
-xcodebuild archive \
+run_xcodebuild "$BUILD_DIR/archive.log" archive \
     -project "$PROJECT" \
     -scheme "$SCHEME" \
     -configuration Release \
@@ -82,8 +97,7 @@ xcodebuild archive \
     CODE_SIGN_STYLE=Manual \
     CODE_SIGN_IDENTITY="$DEVELOPER_ID_IDENTITY" \
     ENABLE_HARDENED_RUNTIME=YES \
-    OTHER_CODE_SIGN_FLAGS="--timestamp" \
-    | tail -3
+    OTHER_CODE_SIGN_FLAGS="--timestamp"
 
 # ── 2) ExportOptions.plist (developer-id) ────────────────────────────────────
 cat > "$EXPORT_OPTS" <<PLIST
@@ -102,11 +116,10 @@ PLIST
 
 # ── 3) Export (서명된 .app) ──────────────────────────────────────────────────
 print "▸ [2/6] export (Developer ID)…"
-xcodebuild -exportArchive \
+run_xcodebuild "$BUILD_DIR/export.log" -exportArchive \
     -archivePath "$ARCHIVE" \
     -exportPath "$EXPORT_DIR" \
-    -exportOptionsPlist "$EXPORT_OPTS" \
-    | tail -3
+    -exportOptionsPlist "$EXPORT_OPTS"
 [[ -d "$APP" ]] || die "export 실패: $APP 없음"
 
 # ── 4) 서명/Hardened Runtime 검증 ────────────────────────────────────────────
