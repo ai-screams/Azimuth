@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-10-24 | Updated: 2026-10-24 -->
+<!-- Generated: 2026-10-24 | Updated: 2026-12-11 -->
 
 # Palette
 
@@ -10,7 +10,7 @@ The command palette (#183). A shortcut (default ⌃⌥P, set in Settings → Sho
 | File | Description |
 |------|-------------|
 | `CommandPalettePolicy.swift` | Pure, in the harness. `CommandPaletteSearch` (word aliases; every query word must prefix-match a name word, group name or alias; rank name start > name words > alias or group, then recent, then menu order; the core group's name is a list of commands and is not searched), `CommandPaletteSelection` (clamps, no wrap), `CommandPaletteRecents` (palette runs only, newest first, 5), `CommandPalettePreview` (the outline frame through the same `CommandPlanPolicy` and `FixedSizePlacementPolicy` as execution; nil for Undo and display moves) and `CommandPaletteShortcut` (identifier `commandPalette`, default ⌃⌥P, conflicts with command bindings) |
-| `CommandPaletteController.swift` | `@MainActor`. On open it reads the target window once (`FocusedWindowResolver`, only with Accessibility) and keeps a `CommandPalettePreviewContext` — arrow keys never call AX again (every AX read is in `readTargetWindow` / `previewContext`, called only from `show()`). The panel is a borderless `.nonactivatingPanel` that can become key: it takes typing while the front app stays in front, so the command target does not change and nothing has to be handed back. Untitled, so the Dock icon does not appear. The outline is a separate click-through panel ordered just below. Return closes first, then records the recent list and calls the app's `runCommand`; a second Return before closing is ignored. `registerHotkey(on:)` registers the palette shortcut after `HotkeyService.reload` |
+| `CommandPaletteController.swift` | `@MainActor`. On open it reads the target window once (`FocusedWindowResolver`, only with Accessibility) and keeps a `CommandPalettePreviewContext` — arrow keys never call AX again (every AX read is in `readTargetWindow` / `previewContext`, called only from `show()`). The panel is a borderless `.nonactivatingPanel` that can become key: it takes typing while the front app stays in front, so the command target does not change and nothing has to be handed back. Untitled, so the Dock icon does not appear. The outline is a separate click-through panel ordered just below (`makeOutline`). Both start from `NSPanel(overlayLevel:floating:)` (`Shared/NSPanel+Overlay.swift`). Return closes first, then records the recent list and calls the app's `runCommand`; a second Return before closing is ignored. `registerHotkey(on:)` registers the palette shortcut after `HotkeyService.reload` |
 | `CommandPaletteView.swift` | `CommandPaletteModel` (`@Observable`: query, results, selection) and the SwiftUI content: search field, rows (glyph, name, keycaps; selected row tinted with the accent glyph), footer hints and the opening shortcut. The search field is an AppKit `NSTextField`; ↑↓, Return and Esc come from the field editor's commands (`moveUp:`, `moveDown:`, `insertNewline:`, `cancelOperation:`) |
 
 ## For AI Agents
