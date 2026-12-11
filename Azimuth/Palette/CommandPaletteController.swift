@@ -94,7 +94,7 @@ final class CommandPaletteController: NSObject, NSWindowDelegate {
         let window = AccessibilityPermissionService.currentStatus().isTrusted ? readTargetWindow() : nil
         preview = window.flatMap(previewContext)
         model.reset()
-        place(on: window.flatMap { screen(forAXFrame: $0.frame.rect) } ?? mouseScreen())
+        place(on: window.flatMap { screen(forAXFrame: $0.frame.rect) } ?? NSScreen.underMouse)
         panel.makeKeyAndOrderFront(nil)
         // 윤곽은 패널 바로 아래에 둔다. 패널이 화면에 올라간 뒤라야 그 순서를 정할 수 있다.
         showPreview(for: model.selected)
@@ -171,11 +171,6 @@ final class CommandPaletteController: NSObject, NSWindowDelegate {
 
     private func screen(forAXFrame frame: CGRect) -> NSScreen? {
         NSScreen.bestMatch(forCocoaRect: CoordinateSpace.axToCocoa(frame))
-    }
-
-    private func mouseScreen() -> NSScreen? {
-        let mouse = NSEvent.mouseLocation
-        return NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
     }
 
     /// 화면 위쪽 가운데. 위 모서리를 작업영역 높이의 20% 아래에 고정하고, 결과 수에 따라 아래로 늘고 준다.
