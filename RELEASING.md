@@ -33,6 +33,9 @@ APPLE_APP_PASSWORD=abcd-efgh-ijkl-mnop \
 Output: `dist/Azimuth-<version>.dmg` — signed, notarized, stapled. The version defaults to the
 latest git tag (leading `v` stripped) when omitted.
 
+xcodebuild output goes to `build/archive.log` and `build/export.log`. On success the script prints the last three
+lines; on failure it prints each `error:` / `Stack dump:` line with its context and the last 40 lines, then stops.
+
 ## Automated release (GitHub Actions)
 
 Pushing a tag builds and publishes automatically:
