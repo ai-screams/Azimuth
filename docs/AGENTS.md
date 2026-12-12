@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-01 | Updated: 2026-12-11 -->
+<!-- Generated: 2026-07-01 | Updated: 2026-12-12 -->
 
 # docs/
 
@@ -39,9 +39,10 @@ inline design-token stylesheet.
   The only script left is the release fetch on index, which labels the download button by `<html lang>`.
 - **Search wording.** The `<h1>` holds two spans, the wordmark and the tagline, so the main heading says what
   the app is; keep a descriptive phrase in it. The Korean title, description and the comparison FAQ use
-  everyday Korean terms (`맥`, `화면 분할`, `창 관리`), and the English FAQ names Rectangle and Magnet. Keep
+  everyday Korean terms (`맥`, `화면 분할`, `윈도우 관리`), and the English FAQ names Rectangle and Magnet. Keep
   that answer to what Azimuth does; do not state what those apps lack. Korean copy calls the Accessibility
-  permission by its Korean System Settings name, `손쉬운 사용`.
+  permission by its Korean System Settings name, `손쉬운 사용`, and says `윈도우`, never `창`, as Apple's Korean
+  macOS and Mac User Guide do (Azimuth's Settings window is `설정 윈도우`; a System Settings pane is `설정 화면`).
 - **macOS tiling FAQ.** It quotes Apple's menu names (`Window > Move & Resize`, Korean `윈도우 > 이동 및 크기 조절`)
   from the Mac User Guide page "Mac window tiling icons & keyboard shortcuts", and its only claim about what
   macOS lacks is thirds and two-thirds. Recheck that page when a new macOS ships.
