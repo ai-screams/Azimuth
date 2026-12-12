@@ -154,12 +154,13 @@ extension CommandEngineTests {
         expectName("플래그 → 마스크(control)", "\(CarbonModifier.mask(from: .control))", "\(UInt32(controlKey))")
         let combo: NSEvent.ModifierFlags = [.control, .option, .shift, .command]
         expectName("플래그 → 마스크(전체)", "\(CarbonModifier.mask(from: combo))", "\(UInt32(controlKey | optionKey | shiftKey | cmdKey))")
-        // capsLock 처럼 표에 없는 플래그는 결과에 영향을 주지 않는다.
-        // ⚠️ 기전에 주의: 이것이 참인 이유는 `table` 에 capsLock 항목이 없기 때문이지
-        // `mask(from:)` 의 `.intersection(.deviceIndependentFlagsMask)` 때문이 **아니다**.
-        // `OptionSet.contains` 는 요구 비트만 보므로 그 교집합은 어떤 입력에서도 결과를 바꾸지 않는다
-        // (즉 죽은 코드다 — followups). 이 검사로는 마스킹 회귀를 잡을 수 없다.
+        // capsLock 처럼 표에 없는 플래그는 결과에 영향을 주지 않는다. `table` 에 그 항목이 없고,
+        // `contains` 는 요구한 비트만 보기 때문이다.
         expectName("표에 없는 플래그는 무시", "\(CarbonModifier.mask(from: [.control, .capsLock]))", "\(UInt32(controlKey))")
+        // 장치별 비트(왼쪽 ⌘ = NX_DEVICELCMDKEYMASK 0x8, IOLLEvent.h)가 섞여도 ⌘ 하나로 읽는다. 키 이벤트의 플래그에
+        // 붙어 올 수 있는 비트다. 이것을 실패시키는 것: 장치별 비트(하위 16비트)가 있으면 0 을 돌려주는 변이.
+        let leftCommand = NSEvent.ModifierFlags(rawValue: NSEvent.ModifierFlags.command.rawValue | 0x8)
+        expectName("장치별 비트는 무시", "\(CarbonModifier.mask(from: leftCommand))", "\(UInt32(cmdKey))")
         // 개별 격리: 넷을 한꺼번에만 보면 option/shift/command 가 서로 뒤바뀐 표도 같은 값을 낸다.
         expectName("플래그 → 마스크(option)", "\(CarbonModifier.mask(from: .option))", "\(UInt32(optionKey))")
         expectName("플래그 → 마스크(shift)", "\(CarbonModifier.mask(from: .shift))", "\(UInt32(shiftKey))")

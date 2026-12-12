@@ -26,10 +26,12 @@ nonisolated enum CarbonModifier {
     ]
 
     /// NSEvent 수정자 플래그 → Carbon 수정자 마스크.
+    /// 표의 네 플래그를 `contains`로 하나씩 본다. `contains`는 그 플래그의 비트만 보므로 좌우 키를 가르는 장치별
+    /// 비트나 capsLock은 결과에 섞이지 않는다. 그래서 `deviceIndependentFlagsMask`로 먼저 가리지 않는다(그 마스크는
+    /// 플래그 집합 전체를 `==`로 비교할 때 필요하다).
     static func mask(from flags: NSEvent.ModifierFlags) -> UInt32 {
-        let device = flags.intersection(.deviceIndependentFlagsMask)
-        return table.reduce(into: 0) { mask, entry in
-            if device.contains(entry.flag) { mask |= UInt32(entry.carbon) }
+        table.reduce(into: 0) { mask, entry in
+            if flags.contains(entry.flag) { mask |= UInt32(entry.carbon) }
         }
     }
 
