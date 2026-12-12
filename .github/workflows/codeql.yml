@@ -7,19 +7,30 @@ on:
   push:
     branches:
       - main
+  # PR은 이 파일을 바꾸는 것만 분석한다. Swift 분석이 ~15분이라 모든 PR에 붙이면 피드백이 느려지고, 일반 PR은
+  # ci.yml(lint/build/test/coverage/secret)로 충분하다. 이 파일이 쓰는 액션(checkout·setup-xcode·codeql-action)의
+  # Dependabot bump는 이 파일을 바꾸므로, 새 액션이 merge 전에 한 번 돈다. 필수 체크가 아니라 merge를 막지는 않는다.
+  # Dependabot PR의 토큰은 읽기 전용이지만 pull_request 이벤트의 code scanning 업로드는 허용된다.
+  # https://docs.github.com/en/code-security/code-scanning/troubleshooting-code-scanning/resource-not-accessible
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/codeql.yml"
+  # 수동 실행: Actions 탭의 Run workflow, 또는 `gh workflow run codeql.yml --ref <브랜치>`.
+  workflow_dispatch:
   schedule:
     - cron: "0 9 * * 1" # 매주 월요일 09:00 UTC 정기 스캔
-  # PR 트리거 제외: Swift 분석이 ~15분이라 PR 피드백을 느리게 한다. PR은 ci.yml(lint/build/
-  # test/coverage/secret)로 빠르게 검증하고, CodeQL은 main 머지 직후와 주간으로 잡는다.
 
 permissions:
   contents: read
   security-events: write # Code scanning 결과 업로드
   actions: read
 
+# PR에 연속 푸시하면 오래된 분석을 취소한다. main 분석은 취소하지 않는다(ci.yml과 같은 규칙).
 concurrency:
   group: codeql-${{ github.ref }}
-  cancel-in-progress: false # main 분석은 취소하지 않는다(PR 트리거 없음)
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   analyze:

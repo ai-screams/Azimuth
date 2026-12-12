@@ -20,8 +20,9 @@ Azimuth의 지속적 통합·배포 구성 전체 개요. 워크플로 정의는
 
 > CI 빌드는 ad-hoc(`CODE_SIGNING_ALLOWED=NO`) — 컴파일 검증용. 권한(AX) 동작은 CI에서 검증 불가(로컬 `make run` 서명 빌드).
 
-### 2. `codeql.yml` — 정적 분석 SAST (push: main, 주간 cron)
+### 2. `codeql.yml` — 정적 분석 SAST (push: main, `codeql.yml`을 바꾸는 PR, 수동 실행, 주간 cron)
 러너 `macos-15`. CodeQL **Swift** 분석: init → `xcodebuild build`(컴파일 언어라 빌드 관찰 필요) → analyze. 결과는 **Security → Code scanning** 탭. 권한 `security-events: write`(최소).
+PR은 `paths` 필터로 이 파일을 바꾸는 것만 분석한다(~15분). 이 파일이 쓰는 액션의 Dependabot bump가 여기에 걸려 merge 전에 한 번 돈다. 필수 체크는 아니다. 수동 실행은 `workflow_dispatch`(Actions 탭 Run workflow, `gh workflow run codeql.yml --ref <브랜치>`).
 
 ### 3. `release.yml` — 릴리스 (태그 `v*` 푸시)
 러너 `macos-15`, **`environment: release`(승인 게이트)**, concurrency(진행 중 릴리스 비취소).
@@ -49,7 +50,7 @@ Azimuth의 지속적 통합·배포 구성 전체 개요. 워크플로 정의는
 | 빌드 | — | xcodebuild | release.sh archive | — |
 | 테스트 | — | `make coverage`(테스트 실행) | — | — |
 | 커버리지 | (`make coverage` 수동) | **≥ 90% 게이트** | — | — |
-| 코드 취약점 | — | — | — | **CodeQL(주간+PR)** |
+| 코드 취약점 | — | CodeQL(main 푸시, `codeql.yml`을 바꾸는 PR) | — | **CodeQL(주간)** |
 | 서명/공증 | — | — | **자가검증+staple** | — |
 | 무결성 | — | — | **SHA-256 체크섬** | — |
 
