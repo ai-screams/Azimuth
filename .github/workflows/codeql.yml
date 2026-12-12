@@ -38,12 +38,12 @@ jobs:
     runs-on: macos-26 # Swift 분석은 macOS 필요. ci/release와 러너 통일.
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Xcode를 고정한다(최신 안정판 지정은 러너 이미지 갱신에 따라 조용히 바뀐다). macOS 27 전용 API를 쓰지 않는다는
       # 결정(#174)의 전제가 SDK 26이라, 실제로 그 버전인지 다음 스텝에서 확인한다.
       - name: Select Xcode
-        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: "26.3"
 
@@ -57,7 +57,7 @@ jobs:
           [ "${version%%$'\n'*}" = "Xcode 26.3" ] || { echo "::error::Expected Xcode 26.3"; exit 1; }
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: swift
 
@@ -73,6 +73,6 @@ jobs:
             build
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:swift"

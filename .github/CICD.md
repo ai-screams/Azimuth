@@ -60,7 +60,7 @@ PR은 `paths` 필터로 이 파일을 바꾸는 것만 분석한다(~15분). 이
 - pre-commit 훅(`.githooks/pre-commit`, `make install-hooks`로 활성): **gitleaks(staged) → SwiftFormat → SwiftLint**.
 
 ## 공급망·유지보수
-- **모든 액션 SHA 핀**(태그 변조 방지). 버전 주석(`# v7` 등)은 **Dependabot**(`.github/dependabot.yml`, github-actions, 주간)이 SHA와 함께 갱신.
+- **모든 액션 SHA 핀**(태그 변조 방지). 버전 주석은 그 SHA를 가리키는 정확한 태그(`# v7.0.1`)로 쓰고, **Dependabot**(`.github/dependabot.yml`, github-actions, 주간)이 SHA와 함께 갱신한다. `# v7`처럼 큰 버전만 쓰면 minor·patch bump에서 바뀔 문자열이 없어 주석이 그대로 남고, 큰 버전 태그가 앞으로 옮겨가면 핀과 다른 커밋을 가리킨다.
 - 러너 `macos-15` 고정(재현성). Xcode는 `setup-xcode`로 latest-stable.
 
 ## 활성화에 필요한 저장소 설정 (코드 아님 — 관리자 수행)
