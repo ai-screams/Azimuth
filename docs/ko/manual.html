@@ -457,7 +457,8 @@
     }
 
     .features-table tr:last-child td { border-bottom: none; }
-    .features-table tr:hover td { background: var(--accent-glow); }
+    /* The hover tint takes --text-muted under 4.5:1 in dark mode, so a hovered row's text uses --text. */
+    .features-table tr:hover td { background: var(--accent-glow); color: var(--text); }
 
     .features-table td:first-child { color: var(--text-muted); font-size: 0.8rem; font-weight: 550; }
     .features-table td:nth-child(2) { color: var(--text); }
@@ -549,7 +550,8 @@
     }
 
     .shortcuts-table tr:last-child td { border-bottom: none; }
-    .shortcuts-table tr:hover td { background: var(--accent-glow); }
+    /* The hover tint takes --text-muted under 4.5:1 in dark mode, so a hovered row's text uses --text. */
+    .shortcuts-table tr:hover td { background: var(--accent-glow); color: var(--text); }
 
     .shortcuts-table td:first-child { color: var(--text-muted); font-size: 0.8rem; }
     .shortcuts-table td:nth-child(2) { color: var(--text); font-weight: 500; }
