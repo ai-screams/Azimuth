@@ -18,7 +18,7 @@
 
 import CoreGraphics
 
-nonisolated enum DisplaygeometryConstants {
+nonisolated enum DisplayGeometryConstants {
     /// perpendicularGap 동률 판정 데드밴드(pt).
     static let tieDeadband: CGFloat = 0.5
     /// 교집합 **면적** 동률 판정 데드밴드(제곱 pt). 50:50 걸침처럼 부동소수 오차로 갈리는 동률을 흡수한다.
@@ -54,7 +54,7 @@ nonisolated enum DisplayGeometry {
         guard let maxArea = overlapping.map(\.area).max() else { return nil }
         // 그 최대 면적의 데드밴드 이내(동률)인 후보들 중에서만 결정적으로 고른다:
         // 창 중심을 포함하는 후보 → 작은 displayID(둘 다 열거 순서와 무관).
-        let tied = overlapping.filter { $0.area >= maxArea - DisplaygeometryConstants.areaTieDeadbandSquarePoints }
+        let tied = overlapping.filter { $0.area >= maxArea - DisplayGeometryConstants.areaTieDeadbandSquarePoints }
         return tied.min { lhs, rhs in
             let lhsContains = candidates[lhs.index].frame.contains(center)
             let rhsContains = candidates[rhs.index].frame.contains(center)
@@ -86,7 +86,7 @@ nonisolated enum DisplayGeometry {
         //    정확히 동률이면 먼저 나온 인덱스가 이긴다. 비교에 데드밴드를 쓰면 안 된다 — 순차 비교가
         //    비추이적이 되어(각 단계가 직전 승자와만 비교) 후보 순서에 따라 최소가 아닌 화면이 뽑힌다
         //    (예: gap [1.2, 0.8, 0.4, 0.0] → 0.4 선택, 순서를 뒤집으면 0.0 선택).
-        let deadband = DisplaygeometryConstants.tieDeadband
+        let deadband = DisplayGeometryConstants.tieDeadband
         var best: Int?
         var bestPerpendicular = CGFloat.greatestFiniteMagnitude
         for (index, candidate) in inDirection {

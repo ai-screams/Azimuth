@@ -7,19 +7,30 @@ on:
   push:
     branches:
       - main
+  # PR은 이 파일을 바꾸는 것만 분석한다. Swift 분석이 ~15분이라 모든 PR에 붙이면 피드백이 느려지고, 일반 PR은
+  # ci.yml(lint/build/test/coverage/secret)로 충분하다. 이 파일이 쓰는 액션(checkout·setup-xcode·codeql-action)의
+  # Dependabot bump는 이 파일을 바꾸므로, 새 액션이 merge 전에 한 번 돈다. 필수 체크가 아니라 merge를 막지는 않는다.
+  # Dependabot PR의 토큰은 읽기 전용이지만 pull_request 이벤트의 code scanning 업로드는 허용된다.
+  # https://docs.github.com/en/code-security/code-scanning/troubleshooting-code-scanning/resource-not-accessible
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/codeql.yml"
+  # 수동 실행: Actions 탭의 Run workflow, 또는 `gh workflow run codeql.yml --ref <브랜치>`.
+  workflow_dispatch:
   schedule:
     - cron: "0 9 * * 1" # 매주 월요일 09:00 UTC 정기 스캔
-  # PR 트리거 제외: Swift 분석이 ~15분이라 PR 피드백을 느리게 한다. PR은 ci.yml(lint/build/
-  # test/coverage/secret)로 빠르게 검증하고, CodeQL은 main 머지 직후와 주간으로 잡는다.
 
 permissions:
   contents: read
   security-events: write # Code scanning 결과 업로드
   actions: read
 
+# PR에 연속 푸시하면 오래된 분석을 취소한다. main 분석은 취소하지 않는다(ci.yml과 같은 규칙).
 concurrency:
   group: codeql-${{ github.ref }}
-  cancel-in-progress: false # main 분석은 취소하지 않는다(PR 트리거 없음)
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   analyze:
@@ -27,12 +38,12 @@ jobs:
     runs-on: macos-26 # Swift 분석은 macOS 필요. ci/release와 러너 통일.
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Xcode를 고정한다(최신 안정판 지정은 러너 이미지 갱신에 따라 조용히 바뀐다). macOS 27 전용 API를 쓰지 않는다는
       # 결정(#174)의 전제가 SDK 26이라, 실제로 그 버전인지 다음 스텝에서 확인한다.
       - name: Select Xcode
-        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: "26.3"
 
@@ -46,7 +57,7 @@ jobs:
           [ "${version%%$'\n'*}" = "Xcode 26.3" ] || { echo "::error::Expected Xcode 26.3"; exit 1; }
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: swift
 
@@ -62,6 +73,6 @@ jobs:
             build
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:swift"
