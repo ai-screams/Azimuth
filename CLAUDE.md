@@ -47,10 +47,11 @@ before "fixing" it.
 - After `make run`, `make build` can fail with a **Sparkle.framework "permission to save"** error —
   signed and ad-hoc builds share one DerivedData. Quit the app, `rm -rf` the built `Azimuth.app`, rebuild.
 - `make run` can fail at the **link step** two ways, both fixed the same way (quit, `command rm -rf` the
-  built `Azimuth.app`, rebuild): (a) the app is already running — `scripts/run.sh` pkills *after* the
-  build, so it does not save you; (b) `Assets.car … permission to access "Resources"`
-  (NSCocoaErrorDomain 513) from a stale bundle, with nothing running. `pkill -x Azimuth` also quits
-  the `/Applications` release copy; `pkill -f 'Debug/Azimuth.app'` quits only the `make run` build.
+  built `Azimuth.app`, rebuild): (a) the app is already running — `scripts/run.sh` now quits its own Debug
+  build (matched by exact executable path) *before* building, so this hits only builds started another way;
+  (b) `Assets.car … permission to access "Resources"` (NSCocoaErrorDomain 513) from a stale bundle, with
+  nothing running. `run.sh` leaves the `/Applications` release copy running and only prints a notice (both can
+  register the same global hotkeys, so quit it before testing one); `pkill -x Azimuth` would quit it too.
 - **Never `make build` while a `make run` app is running** — same shared DerivedData: it swaps the
   bundle under the live process, invalidating its signature, and macOS silently drops the app's
   Accessibility grant. Every command then dies while System Settings still shows it enabled.

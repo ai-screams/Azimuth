@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-06-19 | Updated: 2026-10-25 -->
+<!-- Generated: 2026-06-19 | Updated: 2026-12-13 -->
 
 # scripts
 
@@ -19,7 +19,7 @@ Shell scripts for build, run, quality, security and release work. The `Makefile`
 | File | Description |
 |------|-------------|
 | `build.sh` | `xcodebuild … CODE_SIGNING_ALLOWED=NO build`. **Produces an ad-hoc build → compile/CI checks only** (unsuitable for permission testing) |
-| `run.sh` | Builds with Apple Development signing (`CODE_SIGN_STYLE=Automatic`; `DEVELOPMENT_TEAM` can be overridden by env) and launches the `.app`. **Anything that needs a permission must go through this** — a stable designated requirement keeps the TCC grant |
+| `run.sh` | Builds with Apple Development signing (`CODE_SIGN_STYLE=Automatic`; `DEVELOPMENT_TEAM` can be overridden by env) and launches the `.app`. **Anything that needs a permission must go through this** — a stable designated requirement keeps the TCC grant. Before building it quits only the process whose executable path equals this Debug build's (polls up to 10 s, then fails); any other running Azimuth, such as the `/Applications` copy, is left alone with a notice |
 | `harness-sources.sh` | **The single source for what the harness compiles** (`HARNESS_SRC`, `HARNESS_TESTS`). `test.sh` and `coverage.sh` source it, so a new pure file is added in one place. It defines arrays only and carries no `set` line (see below) |
 | `test.sh` | Compiles and runs the list from `harness-sources.sh` with `swiftc`. Propagates the exit code |
 | `coverage.sh` | Builds and runs the **same list** with `swiftc -profile-generate` and measures llvm-cov line coverage. Gate **≥90%** (adjustable via the `COVERAGE_MIN` env var) |
@@ -39,7 +39,7 @@ Shell scripts for build, run, quality, security and release work. The `Makefile`
 
 ### Working In This Directory
 - **The `build` vs `run` distinction is the important one.** `build.sh` is ad-hoc (its cdhash keeps changing, which breaks the TCC grant); `run.sh` is stably signed. Verify permission-dependent behavior with `make run`.
-- `run.sh` reads the product path from the build settings (`BUILT_PRODUCTS_DIR` / `FULL_PRODUCT_NAME`) — never hardcode it.
+- `run.sh` reads the product and executable paths from the build settings (`BUILT_PRODUCTS_DIR` / `FULL_PRODUCT_NAME` / `EXECUTABLE_PATH`) — never hardcode them.
 - Keep the script pattern: `set -euo pipefail` (`test.sh` and `coverage.sh` use `-uo` so they can preserve the exit code) and paths relative to `ROOT_DIR`.
 - `harness-sources.sh` **defines arrays only — do not add a `set` line.** `source` runs in the caller's shell, so `-e` would be injected into both scripts and silently break the deliberate choice above.
 
