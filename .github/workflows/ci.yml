@@ -16,8 +16,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # gitleaks만 돌리는 잡이라 Xcode가 필요 없다. macOS 러너가 모자랄 때 이 잡이 러너를 받지 못해 CI 전체가
+  # 실패한 적이 있어 Linux에서 돌린다. 잡 이름 secret-scan은 ruleset 필수 체크라 바꾸지 않는다.
   secret-scan:
-    runs-on: macos-26 # release.yml과 러너 통일(재현성). Xcode 26의 actool은 macOS 15에서 .icon 컴파일 중 죽는다(#179)
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
@@ -25,8 +27,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Gitleaks
-        run: brew install gitleaks
+      - name: Install Gitleaks (pinned)
+        # brew(항상 최신) 대신 릴리스 바이너리를 버전+SHA-256으로 고정한다(lint-and-build의 Swift 도구와 같은 규칙).
+        # Dependabot은 이 값을 올리지 않는다. 업그레이드는 버전과 체크섬을 함께 갱신하고 로컬 brew 버전과 맞춘다.
+        # 받은 파일의 체크섬이 한 글자라도 다르면 sha256sum -c가 실패해 이 단계에서 멈춘다.
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" "${base}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/gitleaks.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/gitleaks" gitleaks
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/gitleaks/gitleaks" version
 
       - name: Run Gitleaks
         id: gitleaks
