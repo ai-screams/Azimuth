@@ -11,11 +11,11 @@ Azimuth의 지속적 통합·배포 구성 전체 개요. 워크플로 정의는
 ## 워크플로
 
 ### 1. `ci.yml` — 통합 검사 (push: main, 모든 PR)
-러너 `macos-15`. concurrency로 PR의 stale 실행은 취소(main은 유지).
+러너: secret-scan은 `ubuntu-latest`(Xcode가 필요 없어 macOS 러너를 기다리지 않는다), lint-and-build는 `macos-26`. concurrency로 PR의 stale 실행은 취소(main은 유지).
 
 | 잡 | 단계 |
 |---|---|
-| **secret-scan** | gitleaks 전체 히스토리 스캔(`gitleaks git`, fetch-depth 0) → SARIF를 Code Scanning에 업로드 → 누출 시 실패 |
+| **secret-scan** | gitleaks 설치(릴리스 바이너리, 버전+SHA-256 고정) → 전체 히스토리 스캔(`gitleaks git`, fetch-depth 0) → SARIF를 Code Scanning에 업로드 → 누출 시 실패 |
 | **lint-and-build** | Select Xcode(latest-stable) → SwiftFormat `--lint` → SwiftLint `--strict` → `xcodebuild ... CODE_SIGNING_ALLOWED=NO build` → **`make coverage`**(테스트 실행 + 순수 로직 라인 ≥ 90% 게이트) |
 
 > CI 빌드는 ad-hoc(`CODE_SIGNING_ALLOWED=NO`) — 컴파일 검증용. 권한(AX) 동작은 CI에서 검증 불가(로컬 `make run` 서명 빌드).
@@ -61,6 +61,7 @@ PR은 `paths` 필터로 이 파일을 바꾸는 것만 분석한다(~15분). 이
 
 ## 공급망·유지보수
 - **모든 액션 SHA 핀**(태그 변조 방지). 버전 주석은 그 SHA를 가리키는 정확한 태그(`# v7.0.1`)로 쓰고, **Dependabot**(`.github/dependabot.yml`, github-actions, 주간)이 SHA와 함께 갱신한다. `# v7`처럼 큰 버전만 쓰면 minor·patch bump에서 바뀔 문자열이 없어 주석이 그대로 남고, 큰 버전 태그가 앞으로 옮겨가면 핀과 다른 커밋을 가리킨다.
+- **CI 도구 바이너리 고정**: gitleaks·SwiftFormat·SwiftLint는 brew(항상 최신) 대신 릴리스 바이너리를 버전+SHA-256으로 받는다(`ci.yml`). Dependabot이 올리지 않으므로 버전과 체크섬을 함께 손으로 갱신하고 로컬 brew 버전과 맞춘다.
 - 러너 `macos-15` 고정(재현성). Xcode는 `setup-xcode`로 latest-stable.
 
 ## 활성화에 필요한 저장소 설정 (코드 아님 — 관리자 수행)
